@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Abhi App Reviews</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #333;
+    }
+
+    input, textarea {
+      width: 80%;
+      padding: 10px;
+      margin: 5px;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      background: #333;
+      color: white;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    /* ⭐ Stars */
+    .stars {
+      display: flex;
+      flex-direction: row-reverse;
+      justify-content: center;
+    }
+
+    .stars input {
+      display: none;
+    }
+
+    .stars label {
+      font-size: 30px;
+      color: gray;
+      cursor: pointer;
+    }
+
+    .stars input:checked ~ label,
+    .stars label:hover,
+    .stars label:hover ~ label {
+      color: gold;
+    }
+
+    /* Admin Section */
+    #adminPanel {
+      display: none;
+      margin-top: 30px;
+    }
+
+    .review {
+      background: white;
+      margin: 10px;
+      padding: 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Abhi App Reviews ⭐</h1>
+
+<!-- 📸 Instagram -->
+<a href="instagram://user?username=jstx.abhi" onclick="openInstagram(event)">
+  <button style="background:#E1306C;">Follow @jstx.abhi</button>
+</a>
+
+<br><br>
+
+<!-- 📝 Review Form -->
+<form onsubmit="handleSubmit(event)">
+  <input type="text" name="name" placeholder="Your Name" required><br>
+
+  <label>Rate us:</label>
+  <div class="stars">
+    <input type="radio" name="rating" value="5" id="star5"><label for="star5">★</label>
+    <input type="radio" name="rating" value="4" id="star4"><label for="star4">★</label>
+    <input type="radio" name="rating" value="3" id="star3"><label for="star3">★</label>
+    <input type="radio" name="rating" value="2" id="star2"><label for="star2">★</label>
+    <input type="radio" name="rating" value="1" id="star1" required><label for="star1">★</label>
+  </div>
+
+  <textarea name="review" placeholder="Write your review..." required></textarea><br>
+
+  <button type="submit">Submit Review</button>
+</form>
+
+<br>
+
+<!-- 🔐 Admin Button -->
+<button onclick="openAdmin()">Open Admin Dashboard</button>
+
+<!-- 🛠️ ADMIN PANEL -->
+<div id="adminPanel">
+  <h2>Admin Dashboard</h2>
+
+  <p>Total Reviews: <span id="total"></span></p>
+  <p>Average Rating: <span id="avg"></span></p>
+
+  <div id="reviews"></div>
+</div>
+
+<script>
+/* 📸 Instagram Fix */
+function openInstagram(e) {
+  e.preventDefault();
+  window.location.href = "instagram://user?username=jstx.abhi";
+  setTimeout(() => {
+    window.location.href = "https://www.instagram.com/jstx.abhi/";
+  }, 1500);
+}
+
+/* 💾 Save Review */
+function saveReview(name, rating, review) {
+  let reviews = JSON.parse(localStorage.getItem("reviews")) || [];
+
+  reviews.push({
+    name,
+    rating,
+    review,
+    date: new Date().toLocaleString()
+  });
+
+  localStorage.setItem("reviews", JSON.stringify(reviews));
+}
+
+/* 📝 Form Submit */
+function handleSubmit(e) {
+  e.preventDefault();
+
+  const name = e.target.name.value;
+  const review = e.target.review.value;
+  const rating = e.target.rating.value;
+
+  saveReview(name, rating, review);
+
+  alert("Review submitted!");
+  e.target.reset();
+}
+
+/* 🔐 Admin Access */
+function openAdmin() {
+  const pass = prompt("Enter Admin Password:");
+  if (pass === "admin123") {
+    document.getElementById("adminPanel").style.display = "block";
+    loadReviews();
+  } else {
+    alert("Access Denied");
+  }
+}
+
+/* 📊 Load Reviews */
+function loadReviews() {
+  const data = JSON.parse(localStorage.getItem("reviews")) || [];
+
+  document.getElementById("total").innerText = data.length;
+
+  let avg = 0;
+  if (data.length > 0) {
+    avg = data.reduce((sum, r) => sum + Number(r.rating), 0) / data.length;
+  }
+
+  document.getElementById("avg").innerText = avg.toFixed(1) + " ⭐";
+
+  const container = document.getElementById("reviews");
+  container.innerHTML = "";
+
+  data.forEach((r, index) => {
+    const div = document.createElement("div");
+    div.className = "review";
+
+    div.innerHTML = `
+      <strong>${r.name}</strong> (${r.date})<br>
+      Rating: ${"⭐".repeat(r.rating)}<br>
+      ${r.review}<br><br>
+      <button onclick="deleteReview(${index})">Delete</button>
+    `;
+
+    container.appendChild(div);
+  });
+}
+
+/* ❌ Delete Review */
+function deleteReview(index) {
+  let data = JSON.parse(localStorage.getItem("reviews")) || [];
+  data.splice(index, 1);
+  localStorage.setItem("reviews", JSON.stringify(data));
+  loadReviews();
+}
+</script>
+
+</body>
+</html>
